@@ -1,0 +1,165 @@
+# Phase 1.4: Dead-Letter Queue (DLQ) enabled for all pipelines
+# DLQ captures failed events to prevent data loss
+# DLQ path: /var/log/logstash/dlq/
+
+- pipeline.id: 00-input-router
+  path.config: /usr/share/logstash/pipeline/00-input-router.conf
+  pipeline.workers: 2
+  dead_letter_queue.enable: true
+
+- pipeline.id: 10-ics-alert
+  path.config: /usr/share/logstash/pipeline/10-ics-alert.conf
+  pipeline.workers: 2
+  dead_letter_queue.enable: true
+
+- pipeline.id: 20-suricata
+  path.config: /usr/share/logstash/pipeline/20-suricata.conf
+  pipeline.workers: 2
+  dead_letter_queue.enable: true
+
+# Zeek Core Protocol Pipelines
+- pipeline.id: 30-zeek-conn
+  path.config: /usr/share/logstash/pipeline/30-zeek-conn.conf
+  pipeline.workers: 2
+  dead_letter_queue.enable: true
+
+- pipeline.id: 31-zeek-dns
+  path.config: /usr/share/logstash/pipeline/31-zeek-dns.conf
+  pipeline.workers: 2
+  dead_letter_queue.enable: true
+
+- pipeline.id: 32-zeek-http
+  path.config: /usr/share/logstash/pipeline/32-zeek-http.conf
+  pipeline.workers: 2
+  dead_letter_queue.enable: true
+
+- pipeline.id: 33-zeek-tls
+  path.config: /usr/share/logstash/pipeline/33-zeek-tls.conf
+  pipeline.workers: 2
+  dead_letter_queue.enable: true
+
+- pipeline.id: 34-zeek-files
+  path.config: /usr/share/logstash/pipeline/34-zeek-files.conf
+  pipeline.workers: 2
+  dead_letter_queue.enable: true
+
+- pipeline.id: 35-zeek-weird
+  path.config: /usr/share/logstash/pipeline/35-zeek-weird.conf
+  pipeline.workers: 2
+  dead_letter_queue.enable: true
+
+# Zeek Extended Protocol Pipelines (Phase 4)
+- pipeline.id: 37-zeek-ntp
+  path.config: /usr/share/logstash/pipeline/37-zeek-ntp.conf
+  pipeline.workers: 2
+  dead_letter_queue.enable: true
+
+- pipeline.id: 38-zeek-dhcp
+  path.config: /usr/share/logstash/pipeline/38-zeek-dhcp.conf
+  pipeline.workers: 2
+  dead_letter_queue.enable: true
+
+- pipeline.id: 39-zeek-snmp
+  path.config: /usr/share/logstash/pipeline/39-zeek-snmp.conf
+  pipeline.workers: 2
+  dead_letter_queue.enable: true
+
+- pipeline.id: 40-zeek-reporter
+  path.config: /usr/share/logstash/pipeline/40-zeek-reporter.conf
+  pipeline.workers: 2
+  dead_letter_queue.enable: true
+
+# Zeek ICS Protocol Pipelines (BACnet)
+- pipeline.id: 41-zeek-bacnet
+  path.config: /usr/share/logstash/pipeline/41-zeek-bacnet.conf
+  pipeline.workers: 2
+  dead_letter_queue.enable: true
+
+- pipeline.id: 42-zeek-bacnet-discovery
+  path.config: /usr/share/logstash/pipeline/42-zeek-bacnet-discovery.conf
+  pipeline.workers: 2
+  dead_letter_queue.enable: true
+
+# Zeek ICS Protocol Pipelines - BACnet Extended (Phase 5)
+- pipeline.id: 43-zeek-bacnet-property
+  path.config: /usr/share/logstash/pipeline/43-zeek-bacnet-property.conf
+  pipeline.workers: 2
+  dead_letter_queue.enable: true
+
+- pipeline.id: 44-zeek-bacnet-device-control
+  path.config: /usr/share/logstash/pipeline/44-zeek-bacnet-device-control.conf
+  pipeline.workers: 2
+  dead_letter_queue.enable: true
+
+# Zeek Windows/Enterprise Protocol Pipelines (Phase 5)
+- pipeline.id: 50-zeek-dce-rpc
+  path.config: /usr/share/logstash/pipeline/50-zeek-dce-rpc.conf
+  pipeline.workers: 2
+  dead_letter_queue.enable: true
+
+- pipeline.id: 51-zeek-kerberos
+  path.config: /usr/share/logstash/pipeline/51-zeek-kerberos.conf
+  pipeline.workers: 2
+  dead_letter_queue.enable: true
+
+- pipeline.id: 52-zeek-ntlm
+  path.config: /usr/share/logstash/pipeline/52-zeek-ntlm.conf
+  pipeline.workers: 2
+  dead_letter_queue.enable: true
+
+- pipeline.id: 53-zeek-rdp
+  path.config: /usr/share/logstash/pipeline/53-zeek-rdp.conf
+  pipeline.workers: 2
+  dead_letter_queue.enable: true
+
+- pipeline.id: 54-zeek-smb-files
+  path.config: /usr/share/logstash/pipeline/54-zeek-smb-files.conf
+  pipeline.workers: 2
+  dead_letter_queue.enable: true
+
+- pipeline.id: 55-zeek-smb-mapping
+  path.config: /usr/share/logstash/pipeline/55-zeek-smb-mapping.conf
+  pipeline.workers: 2
+  dead_letter_queue.enable: true
+
+- pipeline.id: 56-zeek-socks
+  path.config: /usr/share/logstash/pipeline/56-zeek-socks.conf
+  pipeline.workers: 2
+  dead_letter_queue.enable: true
+
+- pipeline.id: 57-zeek-x509
+  path.config: /usr/share/logstash/pipeline/57-zeek-x509.conf
+  pipeline.workers: 2
+  dead_letter_queue.enable: true
+
+# Zeek Directory Services & IoT Pipelines (Phase 5)
+- pipeline.id: 58-zeek-ldap
+  path.config: /usr/share/logstash/pipeline/58-zeek-ldap.conf
+  pipeline.workers: 2
+  dead_letter_queue.enable: true
+
+- pipeline.id: 59-zeek-ldap-search
+  path.config: /usr/share/logstash/pipeline/59-zeek-ldap-search.conf
+  pipeline.workers: 2
+  dead_letter_queue.enable: true
+
+- pipeline.id: 60-zeek-mqtt-connect
+  path.config: /usr/share/logstash/pipeline/60-zeek-mqtt-connect.conf
+  pipeline.workers: 2
+  dead_letter_queue.enable: true
+
+# Zeek Operational Pipelines (Phase 5)
+- pipeline.id: 61-zeek-syslog
+  path.config: /usr/share/logstash/pipeline/61-zeek-syslog.conf
+  pipeline.workers: 2
+  dead_letter_queue.enable: true
+
+- pipeline.id: 62-zeek-packet-filter
+  path.config: /usr/share/logstash/pipeline/62-zeek-packet-filter.conf
+  pipeline.workers: 2
+  dead_letter_queue.enable: true
+
+- pipeline.id: 63-zeek-quic
+  path.config: /usr/share/logstash/pipeline/63-zeek-quic.conf
+  pipeline.workers: 2
+  dead_letter_queue.enable: true
