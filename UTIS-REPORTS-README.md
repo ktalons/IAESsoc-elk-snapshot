@@ -392,31 +392,6 @@ The count should increase. If it doesn't, check the Logstash logs (`docker logs 
 
 ## Troubleshooting
 
-### Script "doesn't run" or produces no output
-
-Most common causes, in order:
-
-1. **CRLF line endings** (file edited or transferred via a Windows tool). Check:
-   ```bash
-   file utis-fm-ingest-helper.sh
-   ```
-   If it says "with CRLF line terminators", fix with:
-   ```bash
-   sed -i 's/\r$//' utis-fm-ingest-helper.sh
-   ```
-
-2. **Not executable.** `ls -la utis-fm-ingest-helper.sh` should show an `x` bit. Fix:
-   ```bash
-   chmod +x utis-fm-ingest-helper.sh
-   ```
-
-3. **Wrong invocation.** Must be `./utis-fm-ingest-helper.sh` (or `bash utis-fm-ingest-helper.sh`) — typing the filename alone gives "command not found".
-
-4. **Trace every command** to see exactly where it stops:
-   ```bash
-   ./utis-fm-ingest-helper.sh --debug
-   ```
-
 ### ES_PASSWORD is empty
 
 The `ES_PASSWORD` variable must be exported in your current shell session. It does not persist across SSH sessions or reboots.
