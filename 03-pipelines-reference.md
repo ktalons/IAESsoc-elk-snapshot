@@ -39,7 +39,7 @@ Zeek TSV logs are split into per-log pipelines.
 | `39-zeek-snmp.conf` | `zeek.snmp` | `logs-zeek.snmp-default` |
 | `40-zeek-reporter.conf` | `zeek.reporter` | `logs-zeek.reporter-default` |
 
-### ICS Protocol Pipelines — BACnet (Phase 4–5)
+### ICS Protocol Pipelines: BACnet (Phase 4–5)
 
 | Pipeline | Dataset | Output data stream |
 |---|---|---|
@@ -107,3 +107,5 @@ When true, pipeline prints rubydebug output including metadata.
 | `50–57` | Zeek Windows/enterprise protocols |
 | `58–60` | Zeek directory services & IoT |
 | `61–63` | Zeek operational & additional |
+
+[Back to the documentation index](docs/README.md)

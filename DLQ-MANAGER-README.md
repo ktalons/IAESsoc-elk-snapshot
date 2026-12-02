@@ -9,7 +9,7 @@ cd stack/logstash/scripts
 sudo ./dlq-manager.sh
 ```
 ### Documentation
-- [SOC Analyst Guide](./DLQ-ANALYST-GUIDE.md)
+- SOC Analyst Guide (not in this snapshot)
 
 ---
 <div align="center">
@@ -52,3 +52,5 @@ sudo ./dlq-manager.sh
 ---
 ### License
 Internal project utility. Add a license if you want this redistributed outside the team.
+
+[Back to the documentation index](docs/README.md)

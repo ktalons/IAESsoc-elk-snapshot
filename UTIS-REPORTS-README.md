@@ -30,7 +30,7 @@ All non-ECS fields are namespaced under `utis.fm.*`. Each event includes `utis.f
 
 ## Prerequisites
 
-- Python 3.10+ (no external dependencies — stdlib only)
+- Python 3.10+ (no external dependencies: stdlib only)
 - `curl`
 - SSH access to the Docker host running Elasticsearch
 - The `elastic` user password
@@ -42,9 +42,9 @@ All non-ECS fields are namespaced under `utis.fm.*`. Each event includes `utis.f
 
 | File                              | Purpose                                                  |
 |-----------------------------------|----------------------------------------------------------|
-| `utis_fm_to_ecs.py`               | Python script — converts FM JSON reports to ECS NDJSON   |
-| `utis-fm-ingest-helper.sh`        | Interactive Bash helper — menu-driven walkthrough        |
-| `65-utis-fm.conf`                 | Logstash pipeline — for ongoing automated ingestion      |
+| `utis_fm_to_ecs.py`               | Python script: converts FM JSON reports to ECS NDJSON   |
+| `utis-fm-ingest-helper.sh`        | Interactive Bash helper: menu-driven walkthrough        |
+| `65-utis-fm.conf`                 | Logstash pipeline: for ongoing automated ingestion      |
 | `utis-fm-index-template.json`     | ES index template as standalone JSON file                |
 | `utis-fm-devtools-template.txt`   | Index template formatted for Kibana Dev Tools            |
 
@@ -94,15 +94,15 @@ Choose an action
   5) Quit
 ```
 
-**Option 1 — One-time bulk ingestion.** Best for catching up historical reports or ad-hoc back-fills. The script runs a dry-run for you to verify counts, confirms the template is in place (offers to install it if not), builds the NDJSON `_bulk` file, splits it into 5,000-event chunks, POSTs each chunk, reports `OK`/`ERRORS`, verifies document count + section breakdown, and cleans up temp files.
+**Option 1: One-time bulk ingestion.** Best for catching up historical reports or ad-hoc back-fills. The script runs a dry-run for you to verify counts, confirms the template is in place (offers to install it if not), builds the NDJSON `_bulk` file, splits it into 5,000-event chunks, POSTs each chunk, reports `OK`/`ERRORS`, verifies document count + section breakdown, and cleans up temp files.
 
-**Option 2 — Install Logstash pipeline.** Best for ongoing daily ingestion. The script copies `65-utis-fm.conf` into the Logstash pipeline directory, restarts the container, and tails the logs so you can confirm startup. After this, any new `FM-Report-24hrs-*.json` dropped into `/home/onix/stack/logstash/utis-reports/` is picked up automatically.
+**Option 2: Install Logstash pipeline.** Best for ongoing daily ingestion. The script copies `65-utis-fm.conf` into the Logstash pipeline directory, restarts the container, and tails the logs so you can confirm startup. After this, any new `FM-Report-24hrs-*.json` dropped into `/home/onix/stack/logstash/utis-reports/` is picked up automatically.
 
-**Option 3 — Install / update the index template only.** Run this once before *either* ingestion method, or whenever the mapping in `utis-fm-index-template.json` changes. The script also offers Kibana Dev Tools instructions if you'd rather install the template visually (see Step 5 of the manual process below).
+**Option 3: Install / update the index template only.** Run this once before *either* ingestion method, or whenever the mapping in `utis-fm-index-template.json` changes. The script also offers Kibana Dev Tools instructions if you'd rather install the template visually (see Step 5 of the manual process below).
 
-**Option 4 — Status / connectivity check.** Reports which files are present in the directory, whether ES is reachable, whether the template exists, whether the data stream has data, and whether the Logstash container is running with the pipeline installed. Run this first when something feels off.
+**Option 4: Status / connectivity check.** Reports which files are present in the directory, whether ES is reachable, whether the template exists, whether the data stream has data, and whether the Logstash container is running with the pipeline installed. Run this first when something feels off.
 
-### Expected output (Option 1 — bulk ingestion)
+### Expected output (Option 1: bulk ingestion)
 
 ```
 ==============================================
@@ -166,7 +166,7 @@ Numbers look right — continue? (y/N): y
 
 Useful when you want to run each step yourself, or when troubleshooting a specific failure.
 
-### Step 1 — Download Reports from Box
+### Step 1: Download Reports from Box
 
 Download all `FM-Report-24hrs-*.json` files from the shared Box folder:
 
@@ -177,7 +177,7 @@ Box > Center Projects > Facilities Management - Cybersecurity Testing
 
 Save them to a local directory (e.g., `~/utis-reports/`).
 
-### Step 2 — Transfer Files to the Server
+### Step 2: Transfer Files to the Server
 
 SCP the reports and scripts to the Docker host:
 
@@ -202,7 +202,7 @@ Verify the files are present:
 ls -la FM-Report-24hrs-*.json | wc -l
 ```
 
-### Step 3 — Set the Elasticsearch Password
+### Step 3: Set the Elasticsearch Password
 
 The `ES_PASSWORD` environment variable must be set in your shell session. Elasticsearch runs inside Docker but is accessible on `localhost:9200` from the host.
 
@@ -216,7 +216,7 @@ curl -s -o /dev/null -w "HTTP Status: %{http_code}\n" http://localhost:9200 -u e
 
 > **Note:** The hostname `elasticsearch` only resolves from inside the Docker network. From the host, always use `localhost`.
 
-### Step 4 — Dry Run (Validate Before Ingesting)
+### Step 4: Dry Run (Validate Before Ingesting)
 
 Run the script with `--dry-run` to parse all files and verify counts without writing any output:
 
@@ -226,11 +226,11 @@ python3 utis_fm_to_ecs.py FM-Report-24hrs-*.json --dry-run
 
 If any files fail to parse, the script will print a `WARNING` to stderr with the filename. Fix or remove those files before proceeding.
 
-### Step 5 — Create the Index Template
+### Step 5: Create the Index Template
 
-Since this is a brand-new data stream, you need to create the index template before loading data. If the template is missing when data lands, Elasticsearch will create dynamic mappings that almost certainly won't match what you want — and you'll have to delete the stream and re-load to fix it.
+Since this is a brand-new data stream, you need to create the index template before loading data. If the template is missing when data lands, Elasticsearch will create dynamic mappings that almost certainly won't match what you want, and you'll have to delete the stream and re-load to fix it.
 
-#### Option A — Kibana Dev Tools (recommended)
+#### Option A: Kibana Dev Tools (recommended)
 
 This is the right time to switch to Kibana. Open the Dev Tools console and paste the contents of `utis-fm-devtools-template.txt`:
 
@@ -240,7 +240,7 @@ This is the right time to switch to Kibana. Open the Dev Tools console and paste
 4. Click the green play button (▶) on the `PUT` line
 5. Verify `{"acknowledged": true}` appears in the response pane on the right
 
-#### Option B — curl from the command line
+#### Option B: curl from the command line
 
 ```bash
 curl -s -X PUT "http://localhost:9200/_index_template/logs-utis.fm" \
@@ -264,7 +264,7 @@ curl -s "http://localhost:9200/_index_template/logs-utis.fm" \
 
 You should see `"name": "logs-utis.fm"` in the response.
 
-### Step 6 — Generate the Bulk File
+### Step 6: Generate the Bulk File
 
 ```bash
 python3 utis_fm_to_ecs.py FM-Report-24hrs-*.json --bulk -o utis-fm-bulk.ndjson
@@ -277,7 +277,7 @@ ls -lh utis-fm-bulk.ndjson
 wc -l utis-fm-bulk.ndjson
 ```
 
-### Step 7 — Split and Ingest
+### Step 7: Split and Ingest
 
 The bulk file will typically be ~100MB for ~100 reports, which is at the Elasticsearch `http.max_content_length` limit. Always split into chunks:
 
@@ -297,7 +297,7 @@ done
 
 Every chunk should show `errors=False`.
 
-### Step 8 — Verify in Elasticsearch
+### Step 8: Verify in Elasticsearch
 
 ```bash
 # Document count
@@ -331,7 +331,7 @@ POST logs-utis.fm-chet/_search?size=0
 }
 ```
 
-### Step 9 — Cleanup
+### Step 9: Cleanup
 
 ```bash
 rm -f chunk_* utis-fm-bulk.ndjson
@@ -341,9 +341,9 @@ rm -f chunk_* utis-fm-bulk.ndjson
 
 ## Logstash Automated Ingestion (`65-utis-fm.conf`)
 
-Once you want new daily reports picked up automatically, install the Logstash pipeline. This is what Option 2 of `utis-fm-ingest-helper.sh` does — the steps below describe the same workflow manually.
+Once you want new daily reports picked up automatically, install the Logstash pipeline. This is what Option 2 of `utis-fm-ingest-helper.sh` does: the steps below describe the same workflow manually.
 
-### Step 1 — Verify the template is installed
+### Step 1: Verify the template is installed
 
 The pipeline writes to the same `logs-utis.fm-chet` data stream as the bulk script, so the index template (Step 5 of the manual process) must already be in place. If it isn't, Logstash will still write documents but with the wrong mappings.
 
@@ -354,7 +354,7 @@ curl -s -o /dev/null -w "%{http_code}\n" \
 # Expected: 200
 ```
 
-### Step 2 — Copy the config into the Logstash pipeline directory
+### Step 2: Copy the config into the Logstash pipeline directory
 
 ```bash
 cp 65-utis-fm.conf /home/onix/stack/logstash/pipeline/
@@ -362,13 +362,13 @@ cp 65-utis-fm.conf /home/onix/stack/logstash/pipeline/
 
 This path is the directory bind-mounted into the Logstash container as `/usr/share/logstash/pipeline`. Adjust to match your stack if it's somewhere else.
 
-### Step 3 — Restart Logstash
+### Step 3: Restart Logstash
 
 ```bash
 docker restart logstash
 ```
 
-### Step 4 — Watch the container log for a clean startup
+### Step 4: Watch the container log for a clean startup
 
 ```bash
 docker logs --tail 50 -f logstash
@@ -376,7 +376,7 @@ docker logs --tail 50 -f logstash
 
 Look for `Pipeline started` / `pipelines running` lines, and references to your `65-utis-fm` pipeline ID. Press Ctrl-C to exit the tail when you're satisfied.
 
-### Step 5 — Drop a test report and verify
+### Step 5: Drop a test report and verify
 
 ```bash
 # Place a new FM report into the watched directory
@@ -490,4 +490,6 @@ ES_PASSWORD='secret' ./utis-fm-ingest-helper.sh # non-interactive password
 ./utis-fm-ingest-helper.sh --debug              # bash -x trace mode
 ```
 
-The helper's configuration variables (ES host, report directory, Logstash container name, pipeline directory, chunk size) are all defined at the top of `utis-fm-ingest-helper.sh` — edit them if your environment differs from the defaults.
+The helper's configuration variables (ES host, report directory, Logstash container name, pipeline directory, chunk size) are all defined at the top of `utis-fm-ingest-helper.sh`: edit them if your environment differs from the defaults.
+
+[Back to the documentation index](docs/README.md)

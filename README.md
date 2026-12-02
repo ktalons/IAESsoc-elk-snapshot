@@ -1,34 +1,67 @@
-# IAES ELK Stack Pipelines 
-#### ECS formatted logs (ICS + Suricata + Zeek)
+![IAES SOC ELK: ECS pipelines for ICS, Suricata and Zeek](assets/iaessoc-elk-snapshot-banner.png)
 
-This repo contains Logstash pipelines and operational documentation to normalize **ICS alerts**, **Suricata EVE**, and **Zeek TSV logs** into **[Elastic Common Schema (ECS)](https://www.elastic.co/guide/en/ecs/current/index.html)** with consistent core fields and **data stream outputs**.
+[![Status][status-badge]](#archived)
+[![License: Apache-2.0][license-badge]][license]
+[![Elastic Common Schema][ecs-badge]][ecs]
 
-## What this stack does
+**Logstash pipelines that normalize ICS alerts, Suricata EVE and Zeek TSV logs into the Elastic
+Common Schema (ECS).**
 
-**Ingest path:**
-ERSPAN → decap/processing host → Filebeat shippers (ics/zeek/suricata) → Logstash (router → dataset pipelines) → Elasticsearch **data streams**
+Every dataset lands in an Elasticsearch data stream with the same core ECS fields, and anything
+unique to a dataset keeps its own namespace. I built it as a student FM SOC analyst and engineer
+('26), and this repository is a snapshot of that work, not the whole stack.
 
-**Core ECS fields (non-negotiable across all datasets):**
+## What's in this snapshot
+
+| File | What it is |
+|---|---|
+| [00-input-router.conf](00-input-router.conf) | The Beats input and the router that sends each event to its dataset pipeline |
+| [10-ics-alert.conf](10-ics-alert.conf) | ICS alerts to ECS |
+| [20-suricata.conf](20-suricata.conf) | Suricata EVE to ECS |
+| [30-zeek-conn.conf](30-zeek-conn.conf) | Zeek `conn` logs to ECS |
+| [pipelines.yml](pipelines.yml) | Pipeline definitions, with the dead letter queue (DLQ) on for every pipeline |
+| [00-architecture.md](00-architecture.md) · [03-pipelines-reference.md](03-pipelines-reference.md) | The architecture, and the full list of pipelines with their datasets and outputs |
+| [DLQ-WATCHER-README.md](DLQ-WATCHER-README.md) · [DLQ-MANAGER-README.md](DLQ-MANAGER-README.md) · [UTIS-REPORTS-README.md](UTIS-REPORTS-README.md) | Guides for the DLQ watcher, the DLQ manager and the UTIS report ingestion helper |
+
+The collection host configs, the compose stack, the remaining Zeek pipelines, the rule bundles
+and the tool scripts themselves are not in this snapshot.
+
+## What it does
+
+- **Ingest path:** ERSPAN → decap and processing host → Filebeat shippers (ics, zeek, suricata) →
+  Logstash (router → dataset pipelines) → Elasticsearch data streams
+- **Core ECS fields on every dataset:** source and destination IP, port and MAC,
+  `network.transport`, `network.protocol` (when known), `event.module`, `event.dataset`,
+  `event.name` and `@timestamp`
+- **Dataset fields stay namespaced:** `ics.alert.*`, `suricata.alert.*`, `suricata.flow.*`,
+  `zeek.conn.*`, `zeek.dns.*`, and so on
+
+<details>
+<summary>The core field list and namespacing rule, exactly as the stack enforces them</summary>
+
+Core ECS fields (non-negotiable across all datasets):
+
 - `source.ip`, `source.port`, `source.mac`
 - `destination.ip`, `destination.port`, `destination.mac`
 - `network.transport` (tcp/udp/icmp… lowercase)
 - `network.protocol` (http/dns/tls/bacnet/modbus… when known)
 - `event.module`, `event.dataset`, `event.name`, `@timestamp`
 
-**Namespacing rule:**
 Dataset-unique fields are preserved under their dataset namespace:
+
 - `ics.alert.*`
 - `suricata.alert.*`, `suricata.flow.*`, …
 - `zeek.conn.*`, `zeek.dns.*`, …
 
-## Repository Layout
+</details>
 
-This repo is organized to mirror the real ingest path:
+## The full stack
 
-- **FancyBear** = collection/shipper side (Filebeat)
-- **ONIX** = Elastic stack + Logstash pipelines
-- **docs/** = authoritative SOPs + architecture + standards
-- **rules-*.ndjson** = detection rules (**still in progress**)
+The complete stack mirrors the ingest path: **FancyBear** is the collection and shipper side
+(Filebeat), and **ONIX** runs Elasticsearch, Kibana and Logstash.
+
+<details>
+<summary>The full stack's layout and how it was deployed (most of these files are not in this snapshot)</summary>
 
 ```text
 ├── docs/                               # SOPs, architecture, standards, troubleshooting
@@ -74,64 +107,75 @@ This repo is organized to mirror the real ingest path:
 ├── CHANGELOG.md
 └── README.md
 ```
-## Prerequisites
 
-- Docker & Docker Compose
-- Elasticsearch 8.x cluster
-- Valid TLS certificates for Beats input
-- Filebeat 8.x on data collection server
+Prerequisites: Docker and Docker Compose, an Elasticsearch 8.x cluster, valid TLS certificates
+for the Beats input, and Filebeat 8.x on the data collection server.
 
-### Quick Start
+1. Replace the placeholders in the config files:
 
-#### 1. Configuration
+   ```bash
+   # Required placeholders to replace:
+   <insert ELASTIC_PASSWORD here>        # Elasticsearch password
+   <insert KIBANA_HOSTNAME here>         # Public Kibana URL
+   <insert KIBANA_SERVICE_ACCOUNT_TOKEN here>  # Kibana SA token
+   <insert XPACK_SECURITY_ENCRYPTIONKEY here>  # 32-byte hex key
+   <insert SERVER_HOSTNAME here>         # Server FQDN
+   <insert LOGSTASH_HOST here>           # Logstash host for Filebeat
+   ```
 
-Replace placeholders in config files:
+2. Generate the encryption keys:
 
-```bash
-# Required placeholders to replace:
-<insert ELASTIC_PASSWORD here>        # Elasticsearch password
-<insert KIBANA_HOSTNAME here>         # Public Kibana URL
-<insert KIBANA_SERVICE_ACCOUNT_TOKEN here>  # Kibana SA token
-<insert XPACK_SECURITY_ENCRYPTIONKEY here>  # 32-byte hex key
-<insert SERVER_HOSTNAME here>         # Server FQDN
-<insert LOGSTASH_HOST here>           # Logstash host for Filebeat
-```
+   ```bash
+   # Generate 32-byte hex keys for Kibana
+   openssl rand -hex 32  # XPACK_SECURITY_ENCRYPTIONKEY
+   openssl rand -hex 32  # XPACK_ENCRYPTEDSAVEDOBJECTS_ENCRYPTIONKEY
+   openssl rand -hex 32  # XPACK_REPORTING_ENCRYPTIONKEY
+   ```
 
-#### 2. Generate Encryption Keys
+3. Deploy the ONIX stack:
 
-```bash
-# Generate 32-byte hex keys for Kibana
-openssl rand -hex 32  # XPACK_SECURITY_ENCRYPTIONKEY
-openssl rand -hex 32  # XPACK_ENCRYPTEDSAVEDOBJECTS_ENCRYPTIONKEY
-openssl rand -hex 32  # XPACK_REPORTING_ENCRYPTIONKEY
-```
+   ```bash
+   cd onix/stack
+   docker compose up -d
+   ```
 
-#### 3. Deploy ONIX Stack
+4. Deploy Filebeat (FancyBear):
 
-```bash
-cd onix/stack
-docker compose up -d
-```
+   ```bash
+   cd FancyBear/Stack
+   docker compose up -d
+   ```
 
-#### 4. Deploy Filebeat (FancyBear)
+The stack's own docs covered deploying Logstash and Filebeat, the field policy, troubleshooting,
+and the Elastic detection rules (still pending at the time of this snapshot).
 
-```bash
-cd FancyBear/Stack
-docker compose up -d
-```
+</details>
+
 ## Documentation
 
-- Architecture overview: `docs/00-architecture.md`
-- Deploy Logstash stack: `docs/01-deploy-logstash.md`
-- Deploy Filebeat shipper(s): `docs/02-deploy-filebeat.md`
-- Pipeline reference (datasets + outputs): `docs/03-pipelines-reference.md`
-- Field policy (ECS rules + typing): `docs/04-field-policy.md`
-- Troubleshooting: `docs/05-troubleshooting.md`
-- Elastic detections/rules: `docs/06-elastic-rules.md` (**PENDING**)
+- [00-architecture.md](00-architecture.md): the data flow, the routing model and the pipelines diagram
+- [03-pipelines-reference.md](03-pipelines-reference.md): every pipeline with its dataset and output
+- [docs/README.md](docs/README.md): every page in this snapshot, in one index
 
----
+## Archived
 
-By: Kyle Versluis<br>
-Student FM SOC Analyst/Engineer '26<br>
-<br>
-![GitHub](https://img.shields.io/badge/GitHub-Profile-black?logo=github)
+This project is finished and archived on GitHub as a read-only portfolio piece, so it does not
+take issues or pull requests. For questions, reach me through the
+[contact page](https://ktalons.github.io/contact/).
+
+## Follow along
+
+<img src="assets/iaessoc-elk-snapshot-mark-64.png" width="20" align="top" alt=""> Project page: <https://ktalons.github.io/projects/iaessoc-elk-snapshot/><br>
+<img src="assets/iaessoc-elk-snapshot-mark-64.png" width="20" align="top" alt=""> Blog posts: <https://ktalons.github.io/blog/><br>
+<img src="assets/iaessoc-elk-snapshot-mark-64.png" width="20" align="top" alt=""> Main site: <https://ktalons.github.io/><br>
+<img src="assets/iaessoc-elk-snapshot-mark-64.png" width="20" align="top" alt=""> LinkedIn: <https://www.linkedin.com/in/ta1ons/>
+
+## License
+
+Apache License 2.0. See [LICENSE][license].
+
+[status-badge]: https://img.shields.io/badge/status-archived-89b4fa
+[license-badge]: https://img.shields.io/badge/license-Apache--2.0-blue
+[ecs-badge]: https://img.shields.io/badge/Elastic-ECS-005571?logo=elastic
+[license]: LICENSE
+[ecs]: https://www.elastic.co/guide/en/ecs/current/index.html

@@ -1,5 +1,7 @@
 # Architecture
 
+How data moves from the sensors to Elasticsearch, how events are routed, and how outputs and namespaces are set.
+
 ## Data flow
 
 ERSPAN → Decap/Processing Host → Filebeat → Logstash (TLS 5044) → Router → Dataset Pipelines → Elasticsearch Data Streams
@@ -133,3 +135,5 @@ This avoids field conflicts and keeps queries stable.
 │  └───────────────────────────────────────────────────────────────────────┘     │
 └────────────────────────────────────────────────────────────────────────────────┘
 ```
+
+[Back to the documentation index](docs/README.md)
